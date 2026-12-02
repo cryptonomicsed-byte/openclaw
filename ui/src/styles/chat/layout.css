@@ -742,7 +742,10 @@ openclaw-pending-session-create {
 /* A collapsed work summary keeps the normal message gap when the reply lives
    in another virtual row. Keep its gutter avatar above the following row. */
 .chat-virtual-row:has(
-  > .chat-group--frame-fragment > .chat-group-messages > .chat-work-group:only-child:not(.is-open)
+  > .chat-group--frame-fragment
+    > .chat-group-messages
+    > .chat-agent-run-body:only-child
+    > .chat-work-group:only-child:not(.is-open)
 ) {
   contain: layout style;
   z-index: 1;

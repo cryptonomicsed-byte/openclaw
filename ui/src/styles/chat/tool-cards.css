@@ -1083,7 +1083,7 @@
 /* Transparent card hosts participate in sibling selection; put the gap on
    the visible card. */
 .chat-group-messages,
-.chat-agent-run-body {
+.chat--bubbles .chat-agent-run-body {
   > :is(
     .chat-activity-group,
     .chat-tool-msg-collapse,

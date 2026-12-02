@@ -86,9 +86,11 @@ type FrameBodyProps = {
 function FrameBody(props: FrameBodyProps & { completedFragment: boolean }): JSX.Element {
   return (
     <Show when={props.completedFragment} fallback={<RetainedFrameBody {...props} />}>
-      <For each={props.parts} keyed={(part) => `${part.kind}:${part.key}`}>
-        {(part) => props.children(() => ({ part: part(), options: props.options }))}
-      </For>
+      <div class="chat-agent-run-body">
+        <For each={props.parts} keyed={(part) => `${part.kind}:${part.key}`}>
+          {(part) => props.children(() => ({ part: part(), options: props.options }))}
+        </For>
+      </div>
     </Show>
   );
 }
@@ -100,7 +102,6 @@ function RetainedFrameBody(props: FrameBodyProps): JSX.Element {
   const owner = getOwner();
   const parent = document.createElement("div");
   parent.className = "chat-agent-run-body";
-  parent.style.display = "contents";
   const anchor = document.createComment("frame-body");
   parent.append(anchor);
   const ranges = new Map<string, PartRange>();

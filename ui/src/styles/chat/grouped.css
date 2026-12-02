@@ -97,7 +97,7 @@
   margin-block-start: var(--space-1);
 }
 
-:is(.chat-group > .chat-group-messages, .chat-agent-run-body)
+:is(.chat-group > .chat-group-messages, .chat--bubbles .chat-agent-run-body)
   > :is(
     :is(.chat-bubble--tool-shell, .chat-tool-msg-collapse, .chat-activity-group)
       + .chat-bubble:not(.chat-bubble--tool-shell),
@@ -110,7 +110,7 @@
 }
 
 /* A collapsed work summary leads into its answer, not another activity block. */
-:is(.chat-group > .chat-group-messages, .chat-agent-run-body)
+:is(.chat-group > .chat-group-messages, .chat--bubbles .chat-agent-run-body)
   > .chat-work-group:not(.is-open)
   + .chat-bubble {
   margin-block-start: 0;
@@ -125,10 +125,14 @@
     .chat-activity-group--step,
     .chat-activity-group:not(.is-open, .chat-activity-group--inline, .chat-activity-group--bubble)
   ):first-child {
-  margin-block: var(--chat-opening-activity-inset, 4px);
+  margin-block-start: var(--chat-opening-activity-inset, 4px);
 
-  + .chat-bubble:not(.chat-bubble--tool-shell) {
-    margin-block-start: calc(-1 * var(--chat-message-gap));
+  .chat--bubbles & {
+    margin-block-end: var(--chat-opening-activity-inset, 4px);
+
+    + .chat-bubble:not(.chat-bubble--tool-shell) {
+      margin-block-start: calc(-1 * var(--chat-message-gap));
+    }
   }
 }
 
@@ -142,8 +146,47 @@
   ):first-child {
   margin-block-start: var(
     --chat-opening-activity-inset,
-    calc((var(--chat-avatar-column) - var(--chat-text-size) * 1.5) / 2)
+    max(0px, calc((var(--chat-avatar-column) - var(--chat-text-size) * 1.5) / 2))
   );
+}
+
+/* Flat runs have one vertical flow. Bubble padding is only needed at the
+   opening line, where it aligns prose to the avatar and reply attribution. */
+.chat-agent-run-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--chat-run-block-gap);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.chat--bubbles .chat-agent-run-body {
+  display: contents;
+}
+
+:where(.chat:not(.chat--bubbles))
+  .chat-group.assistant
+  .chat-agent-run-body
+  > .chat-bubble:not(:where(.chat-bubble--tool-shell)) {
+  padding-block: 0;
+
+  &:first-child {
+    padding-block-start: 4px;
+  }
+
+  > .chat-text > p + p {
+    margin-block-start: var(--chat-run-block-gap);
+  }
+}
+
+/* Keep collapsed Worked summaries as close to their replies as split fragments. */
+:where(.chat:not(.chat--bubbles))
+  .chat-agent-run-body
+  > .chat-work-group:not(.is-open)
+  + .chat-bubble {
+  margin-block-start: calc(var(--chat-message-gap) - var(--chat-run-block-gap));
+  padding-block-start: 4px;
 }
 
 .chat-group.tool {
