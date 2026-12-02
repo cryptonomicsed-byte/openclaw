@@ -34,6 +34,7 @@ struct ChatProTab: View {
     @Environment(\.dismiss) private var dismiss
     @State private var compactToolbarInset: CGFloat = 0
     @State private var infoVisit: ChatInfoVisit?
+    @State private var showsPeople = false
     @State private var linkedAutomation: AutomationLinkTarget?
     @State private var linkedSession: OpenClawChatSessionLink?
     var selectLinkedSession: ((OpenClawChatSessionEntry) -> Void)?
@@ -176,6 +177,10 @@ struct ChatProTab: View {
             .onChange(of: self.appModel.chatPresentation.presentationID) { _, _ in
                 if let visit = self.infoVisit, self.viewModel !== visit.model { self.infoVisit = nil }
             }
+            .sheet(isPresented: self.$showsPeople) {
+                if let viewModel { ChatPeopleSheet(viewModel: viewModel) }
+            }
+            .onChange(of: self.viewModel?.currentSessionTarget) { _, _ in self.showsPeople = false }
             .sheet(isPresented: self.$showsNewSessionOptions) {
                 if let viewModel {
                     ScrollView {
@@ -661,7 +666,9 @@ struct ChatProTab: View {
     @ViewBuilder
     private var peoplePill: some View {
         if let viewers = self.viewModel?.sessionViewers, !viewers.isEmpty {
-            ChatPeoplePill(viewers: viewers)
+            Button { self.showsPeople = true } label: { ChatPeoplePill(viewers: viewers) }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Shows everyone in this chat"))
         }
     }
 

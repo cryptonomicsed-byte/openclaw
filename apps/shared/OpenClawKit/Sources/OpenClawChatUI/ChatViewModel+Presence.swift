@@ -17,6 +17,9 @@ final class ChatSessionPresence {
     var viewerProfileID: String?
     @ObservationIgnored var task: Task<Void, Never>?
     @ObservationIgnored let owner = UUID()
+    /// Who has access to the chat, as the owner's `session.members.listEvidence` reports it.
+    var members: ChatSessionMembers?
+    @ObservationIgnored var membersTask: Task<Void, Never>?
     /// Nil until the first declaration; then the chat last declared, nil once it stopped.
     @ObservationIgnored var declared: OpenClawChatSessionTarget??
 
@@ -27,6 +30,8 @@ final class ChatSessionPresence {
         if self.hasMultiplePeople { self.hasMultiplePeople = false }
         if self.viewerProfileID != nil { self.viewerProfileID = nil }
         self.people.disconnect()
+        self.membersTask?.cancel()
+        if self.members != nil { self.members = nil }
         if !keepingDeclaration { self.declared = nil }
     }
 }

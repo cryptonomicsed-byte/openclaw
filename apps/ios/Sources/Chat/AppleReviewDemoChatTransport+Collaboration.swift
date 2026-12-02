@@ -12,6 +12,7 @@ extension LocalFixtureChatStore {
         [
             "system-presence": { _ in Data(Self.sharedChatRoster.utf8) },
             "sessions.viewers.set": { _ in Data(#"{"sessionKeys":["agent:main:main"]}"#.utf8) },
+            "session.members.listEvidence": { _ in Data(Self.sharedChatMembers.utf8) },
         ]
     }
 
@@ -19,6 +20,20 @@ extension LocalFixtureChatStore {
     static var sharedChatSingleUser: Bool {
         ProcessInfo.processInfo.arguments.contains("--openclaw-shared-chat-single-user")
     }
+
+    /// You own the chat; obviyus can send, josh can suggest, Mariana and Priya can read.
+    private static let sharedChatMembers = #"""
+    {"sessionKey":"agent:main:main","role":"owner","allowedVisibilities":["shared"],
+     "owner":{"type":"human","id":"fixture-you","label":"Victor"},
+     "members":[{"identityId":"mock-user-obviyus","addedAt":1,"access":"send"},
+      {"identityId":"mock-user-josh","addedAt":1,"access":"suggest"},
+      {"identityId":"mock-user-mariana","addedAt":1,"access":"read"},
+      {"identityId":"mock-user-priya","addedAt":1,"access":"read"}],
+     "identities":[{"type":"human","id":"mock-user-obviyus","label":"obviyus"},
+      {"type":"human","id":"mock-user-josh","label":"josh"},
+      {"type":"human","id":"mock-user-mariana","label":"Mariana Albuquerque Fontes"},
+      {"type":"human","id":"mock-user-priya","label":"Priya"}]}
+    """#
 
     /// You, obviyus, josh and Mariana have the chat open.
     private static var sharedChatRoster: String {
