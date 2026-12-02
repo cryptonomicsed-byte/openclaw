@@ -12,6 +12,7 @@ extension LocalFixtureChatStore {
         [
             "system-presence": { _ in Data(Self.sharedChatRoster.utf8) },
             "sessions.viewers.set": { _ in Data(#"{"sessionKeys":["agent:main:main"]}"#.utf8) },
+            "session.suggestions.list": Self.suggestionsList,
         ]
     }
 

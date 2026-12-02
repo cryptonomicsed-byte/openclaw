@@ -177,6 +177,10 @@ struct ChatActivityPill: Equatable, Identifiable {
         case goal
         case progress
         case pullRequest(String)
+        /// Your turn waits for the session creator's approval. A notice, not a control.
+        case approvalWaiting
+        /// Someone's suggestion waits for the owner.
+        case suggestion(String)
     }
 
     /// Neutral ink everywhere; color only marks a problem that needs the person.
@@ -212,6 +216,16 @@ struct ChatActivityPill: Equatable, Identifiable {
     var shimmers = false
     var pullRequestState: ChatPullRequestState?
     var checkMark: ChatActivityCheckRow.Kind?
+    /// A person's initial in place of the leading glyph.
+    var personInitial: String?
+
+    /// Notices read as status: no button, nothing to open.
+    var isPassive: Bool {
+        switch self.kind {
+        case .approvalWaiting, .suggestion: true
+        default: false
+        }
+    }
 
     var id: Kind {
         self.kind
@@ -225,6 +239,8 @@ struct ChatActivityInput {
     var goalOperationLabel: String?
     var plan: ChatActivityPlan?
     var pullRequests: OpenClawSessionPullRequestSnapshot?
+    var waitsForCreatorApproval = false
+    var suggestions: [OpenClawSessionSuggestion] = []
 }
 
 enum ChatActivityRules {
@@ -232,6 +248,12 @@ enum ChatActivityRules {
     /// (ui/src/pages/chat/components/chat-activity-pills.tsx). While an approval waits, only the Goal stays.
     static func pills(_ input: ChatActivityInput) -> [ChatActivityPill] {
         var pills: [ChatActivityPill] = []
+        if input.waitsForCreatorApproval {
+            pills.append(self.approvalWaiting())
+        }
+        if let suggestion = input.suggestions.first {
+            pills.append(self.suggestion(suggestion))
+        }
         let working = input.children.filter(\.isWorking)
         if !input.approvalPending, !working.isEmpty {
             pills.append(self.subagents(working: working))
@@ -280,6 +302,36 @@ enum ChatActivityRules {
         case .usageLimited: String(localized: "Goal usage limit")
         case .budgetLimited: String(localized: "Goal budget reached")
         }
+    }
+
+    /// Your turn is waiting for the session creator (ui/src/pages/chat/session-approval-notice.tsx).
+    static func approvalWaiting() -> ChatActivityPill {
+        let label = String(localized: "Waiting for the session creator’s approval.")
+        return ChatActivityPill(
+            kind: .approvalWaiting,
+            symbol: "hourglass",
+            label: label,
+            count: nil,
+            badge: nil,
+            labelTone: .muted,
+            accessibilityLabel: label)
+    }
+
+    /// The oldest pending suggestion, with who sent it.
+    static func suggestion(_ suggestion: OpenClawSessionSuggestion) -> ChatActivityPill {
+        let name = suggestion.author.displayName
+        let label = String(format: String(localized: "%@’s suggestion"), name)
+        let status = String(localized: "Awaiting approval")
+        var pill = ChatActivityPill(
+            kind: .suggestion(suggestion.id),
+            symbol: nil,
+            label: label,
+            count: "· " + status,
+            badge: nil,
+            labelTone: .neutral,
+            accessibilityLabel: label + ", " + status)
+        pill.personInitial = String(name.prefix(1)).uppercased()
+        return pill
     }
 
     static func goal(

@@ -17,6 +17,8 @@ final class ChatSessionPresence {
     var viewerProfileID: String?
     @ObservationIgnored var task: Task<Void, Never>?
     @ObservationIgnored let owner = UUID()
+    /// Your own turn waiting for approval, and suggestions waiting for the owner.
+    let participation = ChatSessionParticipationState()
     /// Nil until the first declaration; then the chat last declared, nil once it stopped.
     @ObservationIgnored var declared: OpenClawChatSessionTarget??
 

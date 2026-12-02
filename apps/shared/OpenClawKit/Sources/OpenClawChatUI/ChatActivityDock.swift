@@ -92,6 +92,7 @@ struct ChatActivityDock: View {
                     case .goal: self.sheet = .goal
                     case .progress: self.sheet = .progress
                     case let .pullRequest(id): self.sheet = .pullRequest(id)
+                    case .approvalWaiting, .suggestion: break
                     }
                 })
                 .chatColumn(self.column)
